@@ -5,17 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <meta name="description" content="Aditya Singh — AI & full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
-    <meta property="og:description" content="Aditya Singh — AI &amp; full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
-    <meta property="og:url" content="https://adityacool-dev.vercel.app" />
-    <meta property="og:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
-    <meta name="twitter:description" content="AI &amp; full-stack developer from Delhi. Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
-    <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
     <link rel="icon" href="data:," />
     <title>Aditya Singh — AI &amp; Full-Stack Developer</title>
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
+<meta property="og:description" content="Aditya Singh — AI &amp; full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
+<meta property="og:url" content="https://adityacool-dev.vercel.app" />
+<meta property="og:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
+<meta name="twitter:description" content="AI &amp; full-stack developer from Delhi. Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
+<meta name="twitter:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
+
     <script>document.documentElement.classList.add("js");</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2015,6 +2016,329 @@
           src.connect(filter); filter.connect(g); g.connect(masterGain);
           src.start(t); src.stop(t + dur + 0.05);
         }
+
+        /* ---------- Jet engine sound (synthesised, no samples) ----------
+           One continuous engine, scheduled against the jet show's
+           own timeline so picture and sound stay locked:
+             0–1.25s   words rain away — distant wind rush
+             1.25–4.65 parts lock together — turbine spool whine
+                       rises under a building rumble, soft
+                       mechanical clunks as sections seat
+             4.65–5.45 ignition thump, engines spool to full
+             5.45–8.45 afterburner kick: distorted crackling roar,
+                       sub-bass thump, stereo pan sweeping
+                       left→right and a doppler drop (pitch,
+                       playback rate and brightness all fall)
+                       as the jet passes and recedes
+             8.45–11s  distant rumble tail through airfield reverb
+           Layers: brown-noise rumble, pink-noise roar through a
+           waveshaper, white-noise exhaust hiss, two narrow
+           band-passed-noise turbine whines (no beep oscillators
+           carrying the sound), crackle with random amplitude
+           flutter, and a buried sub sine for chest thump. A
+           compressor glues it loud without clipping. */
+        var jetAudio = null, noiseBufs = null;
+        function getNoiseBufs() {
+          if (noiseBufs) return noiseBufs;
+          var len = audioCtx.sampleRate * 3;
+          function make(fill) {
+            var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            fill(buf.getChannelData(0));
+            return buf;
+          }
+          var white = make(function (d) {
+            for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          });
+          var pink = make(function (d) {
+            var b0 = 0, b1 = 0, b2 = 0;
+            for (var i = 0; i < len; i++) {
+              var w = Math.random() * 2 - 1;
+              b0 = 0.99765 * b0 + w * 0.0990460;
+              b1 = 0.96300 * b1 + w * 0.2965164;
+              b2 = 0.57000 * b2 + w * 1.0526913;
+              d[i] = (b0 + b1 + b2 + w * 0.1848) * 0.22;
+            }
+          });
+          var brown = make(function (d) {
+            var last = 0;
+            for (var i = 0; i < len; i++) {
+              var w = Math.random() * 2 - 1;
+              last = (last + 0.02 * w) / 1.02;
+              d[i] = last * 3.2;
+            }
+          });
+          noiseBufs = { white: white, pink: pink, brown: brown };
+          return noiseBufs;
+        }
+        function stopJetSound(fade) {
+          if (!jetAudio || !audioCtx) return;
+          var j = jetAudio;
+          jetAudio = null;
+          var t = audioCtx.currentTime;
+          var f = fade || 0.4;
+          try {
+            j.bus.gain.cancelScheduledValues(t);
+            j.bus.gain.setTargetAtTime(0.0001, t, f / 3);
+            j.sources.forEach(function (s) {
+              try { s.stop(t + f + 0.1); } catch (err) {}
+            });
+          } catch (err) {}
+          window.setTimeout(function () {
+            try { j.out.disconnect(); } catch (err) {}
+          }, (f + 0.3) * 1000);
+        }
+        function startJetSound(elapsed) {
+          if (!audioCtx || !masterGain) return;
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          stopJetSound(0.08);
+          var bufs = getNoiseBufs();
+          var T0 = audioCtx.currentTime + 0.04 - (elapsed || 0);
+          function at(sec) {
+            return Math.max(audioCtx.currentTime + 0.01, T0 + sec);
+          }
+          /* Automation from [seconds, value] points — exponential
+             where both ends are positive (pitch/gain feel natural),
+             linear otherwise (stereo pan). */
+          function auto(param, points) {
+            var lastT = 0;
+            points.forEach(function (p, i) {
+              var t = Math.max(at(p[0]), lastT + 0.001);
+              lastT = t;
+              if (i === 0) param.setValueAtTime(p[1], t);
+              else if (p[1] > 0 && points[i - 1][1] > 0) {
+                param.exponentialRampToValueAtTime(p[1], t);
+              } else param.linearRampToValueAtTime(p[1], t);
+            });
+          }
+          var sources = [];
+          var comp = audioCtx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 8;
+          comp.attack.value = 0.003;
+          comp.release.value = 0.24;
+          comp.connect(masterGain);
+          var bus = audioCtx.createGain();
+          bus.gain.value = 0.92;
+          var out = bus;
+          if (audioCtx.createStereoPanner) {
+            var panner = audioCtx.createStereoPanner();
+            auto(panner.pan, [[0, -0.15], [1.25, 0], [4.65, -0.3],
+              [5.45, -0.45], [6.7, 0], [7.8, 0.75], [11, 0.85]]);
+            bus.connect(panner);
+            panner.connect(comp);
+            out = panner;
+          } else {
+            bus.connect(comp);
+          }
+          /* Airfield space: generated impulse reverb, low in mix. */
+          try {
+            var conv = audioCtx.createConvolver();
+            var irLen = Math.round(audioCtx.sampleRate * 2.2);
+            var ir = audioCtx.createBuffer(2, irLen, audioCtx.sampleRate);
+            for (var ch = 0; ch < 2; ch++) {
+              var d = ir.getChannelData(ch);
+              for (var i = 0; i < irLen; i++) {
+                d[i] = (Math.random() * 2 - 1) *
+                  Math.pow(1 - i / irLen, 2.6);
+              }
+            }
+            conv.buffer = ir;
+            var wet = audioCtx.createGain();
+            wet.gain.value = 0.16;
+            bus.connect(conv);
+            conv.connect(wet);
+            wet.connect(comp);
+          } catch (err) {}
+
+          function shaper(amount) {
+            var ws = audioCtx.createWaveShaper();
+            var curve = new Float32Array(256);
+            for (var i = 0; i < 256; i++) {
+              var x = i / 128 - 1;
+              curve[i] = Math.tanh(amount * x) / Math.tanh(amount);
+            }
+            ws.curve = curve;
+            ws.oversample = "2x";
+            return ws;
+          }
+          /* One looping noise layer through a swept filter. */
+          function layer(buf, type, q, freqPts, gainPts, ratePts, drive, crackle) {
+            var src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = true;
+            var filter = audioCtx.createBiquadFilter();
+            filter.type = type;
+            filter.Q.value = q;
+            auto(filter.frequency, freqPts);
+            var g = audioCtx.createGain();
+            auto(g.gain, gainPts);
+            if (ratePts) auto(src.playbackRate, ratePts);
+            src.connect(filter);
+            var head = filter;
+            if (drive) {
+              var ws = shaper(drive);
+              head.connect(ws);
+              head = ws;
+            }
+            if (crackle) {
+              /* Random amplitude flutter = afterburner crackle. */
+              var am = audioCtx.createGain();
+              var n = 140, curve = new Float32Array(n);
+              for (var i = 0; i < n; i++) {
+                curve[i] = 0.35 + Math.random() * 0.85;
+              }
+              am.gain.setValueAtTime(1, at(0));
+              am.gain.setValueCurveAtTime(curve, at(5.45), 4.05);
+              head.connect(am);
+              head = am;
+            }
+            head.connect(g);
+            g.connect(bus);
+            src.start(at(0), Math.random() * 2);
+            src.stop(at(11.6));
+            sources.push(src);
+          }
+          /* Doppler playback-rate: rises approaching, drops hard
+             through the closest pass, settles low receding. */
+          var doppler = [[0, 0.96], [4.65, 1.0], [5.45, 1.08],
+            [6.9, 1.15], [7.5, 0.72], [8.45, 0.64], [11, 0.6]];
+
+          /* Wind rush while the words rain away. */
+          layer(bufs.pink, "bandpass", 0.7,
+            [[0, 340], [1.25, 680], [2.2, 520], [3.2, 420]],
+            [[0, 0.05], [1.25, 0.075], [2.2, 0.02], [3.2, 0.0001]],
+            null, 0, false);
+          /* Deep rumble — the body of the engine. */
+          layer(bufs.brown, "lowpass", 0.5,
+            [[0, 180], [1.25, 220], [4.65, 320], [5.45, 540],
+             [6.9, 780], [7.5, 420], [8.45, 260], [10.5, 140]],
+            [[0, 0.03], [0.4, 0.11], [1.25, 0.14], [3, 0.17],
+             [4.65, 0.24], [5.45, 0.44], [6.9, 0.64], [7.6, 0.5],
+             [8.45, 0.3], [9.8, 0.12], [11, 0.0001]],
+            doppler, 0, false);
+          /* Broadband roar, driven — opens up at the kick,
+             muffles shut after the pass. */
+          layer(bufs.pink, "lowpass", 0.6,
+            [[0, 420], [1.25, 540], [4.65, 920], [5.45, 2600],
+             [6.9, 3400], [7.5, 1100], [8.45, 650], [10.5, 380]],
+            [[0, 0.015], [1.25, 0.05], [4.65, 0.15], [5.2, 0.3],
+             [5.45, 0.5], [6.9, 0.6], [7.6, 0.42], [8.45, 0.2],
+             [9.8, 0.06], [11, 0.0001]],
+            doppler, 2.2, false);
+          /* Exhaust hiss. */
+          layer(bufs.white, "bandpass", 0.55,
+            [[0, 700], [4.65, 1250], [5.45, 2800], [6.9, 3600],
+             [7.5, 1400], [8.45, 800], [10, 500]],
+            [[0, 0.008], [1.25, 0.024], [4.65, 0.06], [5.45, 0.16],
+             [6.9, 0.2], [7.6, 0.09], [8.45, 0.035], [9.8, 0.008],
+             [11, 0.0001]],
+            doppler, 0, false);
+          /* Turbine spool whine — narrow band-passed noise, so it
+             sings like a compressor, never beeps. Two harmonics. */
+          layer(bufs.pink, "bandpass", 16,
+            [[0, 380], [1.25, 540], [3, 920], [4.65, 1520],
+             [5.45, 2420], [6.9, 2880], [7.5, 1660], [8.45, 1060],
+             [10, 700]],
+            [[0, 0.0001], [1.25, 0.013], [3, 0.03], [4.65, 0.047],
+             [5.45, 0.056], [6.9, 0.06], [7.6, 0.036], [8.45, 0.016],
+             [10, 0.0001]],
+            null, 0, false);
+          layer(bufs.white, "bandpass", 20,
+            [[0, 760], [1.25, 1080], [3, 1840], [4.65, 3040],
+             [5.45, 4840], [6.9, 5760], [7.5, 3320], [8.45, 2120],
+             [10, 1400]],
+            [[0, 0.0001], [1.25, 0.006], [3, 0.014], [4.65, 0.022],
+             [5.45, 0.026], [6.9, 0.028], [7.6, 0.016], [8.45, 0.007],
+             [10, 0.0001]],
+            null, 0, false);
+          /* Afterburner crackle — only from the kick. */
+          layer(bufs.white, "highpass", 0.7,
+            [[0, 850], [6.9, 1100], [8.45, 700]],
+            [[0, 0.0001], [5.2, 0.0001], [5.45, 0.11], [6.9, 0.17],
+             [7.6, 0.1], [8.45, 0.04], [9.5, 0.0001]],
+            doppler, 3.2, true);
+
+          /* Sub-bass thump + a turbine tone buried in the noise. */
+          function oscLayer(type, freqPts, gainPts, lpFreq) {
+            var osc = audioCtx.createOscillator();
+            osc.type = type;
+            auto(osc.frequency, freqPts);
+            var g = audioCtx.createGain();
+            auto(g.gain, gainPts);
+            if (lpFreq) {
+              var lp = audioCtx.createBiquadFilter();
+              lp.type = "lowpass";
+              lp.frequency.value = lpFreq;
+              osc.connect(lp);
+              lp.connect(g);
+            } else {
+              osc.connect(g);
+            }
+            g.connect(bus);
+            osc.start(at(0));
+            osc.stop(at(11.6));
+            sources.push(osc);
+          }
+          oscLayer("sine",
+            [[0, 38], [4.65, 46], [5.45, 58], [6.9, 60], [7.5, 44],
+             [8.45, 36], [10.5, 30]],
+            [[0, 0.02], [4.65, 0.11], [5.45, 0.32], [6.9, 0.4],
+             [7.6, 0.27], [8.45, 0.14], [10, 0.0001]],
+            0);
+          oscLayer("sawtooth",
+            [[0, 120], [1.25, 185], [4.65, 425], [5.45, 665],
+             [6.9, 785], [7.5, 465], [8.45, 305], [10, 185]],
+            [[0, 0.004], [1.25, 0.01], [4.65, 0.02], [5.45, 0.024],
+             [6.9, 0.024], [7.6, 0.014], [8.45, 0.007], [10, 0.0001]],
+            750);
+
+          /* Mechanical clunks as parts seat, ignition thump at
+             spool, and the afterburner kick. */
+          function thump(sec, f0, f1, dur, vol) {
+            var t = at(sec);
+            var osc = audioCtx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(f0, t);
+            osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
+            var g = audioCtx.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(g);
+            g.connect(bus);
+            osc.start(t);
+            osc.stop(t + dur + 0.05);
+            sources.push(osc);
+            var src = audioCtx.createBufferSource();
+            src.buffer = bufs.brown;
+            var lp = audioCtx.createBiquadFilter();
+            lp.type = "lowpass";
+            lp.frequency.value = 520;
+            var ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.0001, t);
+            ng.gain.exponentialRampToValueAtTime(vol * 0.7, t + 0.01);
+            ng.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.8);
+            src.connect(lp);
+            lp.connect(ng);
+            ng.connect(bus);
+            src.start(t, Math.random() * 2);
+            src.stop(t + dur);
+            sources.push(src);
+          }
+          [1.7, 2.35, 3.0, 3.65, 4.25].forEach(function (sec, i) {
+            thump(sec, 96, 52, 0.22, 0.05 + i * 0.012);
+          });
+          thump(4.68, 118, 42, 0.55, 0.42); /* ignition */
+          thump(5.46, 132, 38, 0.8, 0.55);  /* afterburner kick */
+
+          jetAudio = { bus: bus, out: out, sources: sources };
+          var mine = jetAudio;
+          window.setTimeout(function () {
+            if (jetAudio === mine) jetAudio = null;
+            try { out.disconnect(); } catch (err) {}
+          }, Math.max(0, (T0 + 12 - audioCtx.currentTime) * 1000));
+        }
         function sfx(name) {
           if (!audioCtx || !masterGain) return;
           var now = performance.now();
@@ -2048,17 +2372,6 @@
               tone(880, 880, 0.16, "sine", 0.08, 0);
               tone(1174, 1174, 0.16, "sine", 0.08, 0.08);
               tone(1568, 1568, 0.22, "sine", 0.07, 0.16);
-              break;
-            case "jet":
-              noiseSweep(1.7, 0.15, 380, 2500, 0);
-              tone(88, 230, 1.3, "sawtooth", 0.04, 0);
-              break;
-            case "whoosh":
-              noiseSweep(0.95, 0.15, 520, 1700, 0);
-              break;
-            case "assemble":
-              tone(1046, 1046, 0.15, "sine", 0.07, 0);
-              tone(1318, 1318, 0.18, "sine", 0.06, 0.08);
               break;
             case "reset":
               tone(540, 260, 0.2, "triangle", 0.12, 0);
@@ -2870,6 +3183,7 @@
         }
         function cancelCanvasMode() {
           if (mode === "idle") return;
+          stopJetSound(0.35); /* reset/resize kills the engine too */
           mode = "idle";
           jet = null;
           smoke = [];
@@ -3319,7 +3633,6 @@
 
         function startJet() {
           if (!on || mode === "jet" || mode === "gravReturn") return;
-          sfx("jet");
           var wasGravity = mode === "gravity";
           var prevCwords = wasGravity ? cwords : null;
           mode = "jet";
@@ -3372,6 +3685,9 @@
           document.body.classList.add("words-canvas", "scroll-lock");
           document.body.classList.remove("gravity-on");
           syncModeButtons(); /* jet lit, the other two off + locked */
+          /* Engine sequence, offset by the build time already
+             spent so spool/kick/flyby land on the visual beats. */
+          startJetSound((performance.now() - now) / 1000);
           startLoop();
         }
         function stepJet(dt, ts) {
@@ -3379,8 +3695,8 @@
           var pose = jetPoseAt(t);
           if (pose.phase !== jet.phase) {
             jet.phase = pose.phase;
-            if (pose.phase === "fly") sfx("whoosh");
-            if (pose.phase === "assemble") sfx("assemble");
+            /* No per-phase beeps: the whole engine sequence was
+               scheduled at launch, synced to this timeline. */
             if (pose.phase === "return" && !mist) {
               /* Jet is gone and the whole screen is dhua. The
                  smoke hangs full for a beat, then clears — and
@@ -3821,6 +4137,7 @@
         function exit() {
           on = false; exiting = true;
           pendingBouncy = false;
+          stopJetSound(0.5);
           sfx("exit");
           clearTrail();
           turnOffBouncy();

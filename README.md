@@ -5,11 +5,11 @@
 ### AI & Full-Stack Developer · Bachelor of Technology in Electronics and Communication Engineering
 ### Guru Tegh Bahadur Institute of Technology (GTBIT), Batch 2024–2028
 
-[![Live](https://img.shields.io/badge/Live-portfolio-2e8b62?style=flat-square)](https://portfolio-omega-two-x7pxpbjtr7.vercel.app)
+[![Live](https://img.shields.io/badge/Live-portfolio-2e8b62?style=flat-square)](https://adityacool-dev.vercel.app)
 [![GitHub](https://img.shields.io/badge/GitHub-Adityagithubhack-181717?style=flat-square&logo=github)](https://github.com/Adityagithubhack)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-adityasingh28--developer-0A66C2?style=flat-square&logo=linkedin)](https://www.linkedin.com/in/adityasingh28-developer/)
 
-**Live:** https://portfolio-omega-two-x7pxpbjtr7.vercel.app
+**Live:** https://adityacool-dev.vercel.app
 
 </div>
 
@@ -23,7 +23,7 @@ Featured projects: **Brahma** (AI YouTube creation & growth workspace), **Telegr
 
 ## Preview
 
-> Live site: https://portfolio-omega-two-x7pxpbjtr7.vercel.app — Game mode on karke Aeroplane, Gravity aur Bouncy try karo.
+> Live site: https://adityacool-dev.vercel.app — Game mode on karke Aeroplane, Gravity aur Bouncy try karo.
 
 ## Game Modes
 

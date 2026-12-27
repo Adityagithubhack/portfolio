@@ -7,6 +7,15 @@
     <meta name="description" content="Aditya Singh — AI & full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
     <link rel="icon" href="data:," />
     <title>Aditya Singh — AI &amp; Full-Stack Developer</title>
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
+    <meta property="og:description" content="Aditya Singh — AI &amp; full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
+    <meta property="og:url" content="https://adityacool-dev.vercel.app" />
+    <meta property="og:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
+    <meta name="twitter:description" content="AI &amp; full-stack developer from Delhi. Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
+    <meta name="twitter:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
     <script>document.documentElement.classList.add("js");</script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1131,9 +1140,11 @@
         .meta { max-width: none; }
       }
       @media (max-width: 640px) {
-        /* Phone nav keeps About, Projects, Skills and Contact
-           visible; Education is one scroll away on the page. */
-        .nav a[href="#highlights"] { display: none; }
+        /* Phone nav shows all five sections — About, Projects,
+           Skills, Education, Contact — tightened to fit one row. */
+        .topbar-in { padding: 0 14px; gap: 8px; }
+        .nav a { padding: 8px 5px; font-size: 13px; }
+        .nav a::after { left: 5px; right: 5px; }
       }
       @media (max-width: 420px) {
         .facts { grid-template-columns: 1fr; }
@@ -1313,23 +1324,14 @@
       }
 
       @media (max-width: 640px) {
-        .nav a { padding: 8px 6px; }
+        .nav a { padding: 8px 5px; }
         .game-toggle { padding: 0 10px; margin-left: auto; }
         .game-toggle span { display: none; }
         .game-hud { right: 8px; }
         .game-hud button { width: 50px; min-height: 44px; font-size: 9px; }
       }
     </style>
-  <meta property="og:type" content="website" />
-<meta property="og:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
-<meta property="og:description" content="Aditya Singh — AI &amp; full-stack developer from Delhi. BTech ECE 2028, Guru Tegh Bahadur Institute of Technology (GTBIT). Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
-<meta property="og:url" content="https://adityacool-dev.vercel.app" />
-<meta property="og:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Aditya Singh — AI &amp; Full-Stack Developer" />
-<meta name="twitter:description" content="AI &amp; full-stack developer from Delhi. Builder of Brahma, Telegram VIP Bot, PulseWatch and Twiggy Genie. Open to internships." />
-<meta name="twitter:image" content="https://avatars.githubusercontent.com/u/180378224?v=4&amp;s=1200" />
-</head>
+  </head>
   <body>
     <header class="topbar">
       <div class="topbar-in">
@@ -1415,7 +1417,7 @@
         <div class="facts reveal" id="facts">
           <div class="fact"><b data-count="4">4</b><span>projects shipped</span></div>
           <div class="fact"><b data-count="2">2</b><span>live products on the web</span></div>
-          <div class="fact"><b data-count="14">14</b><span>AI voices in Brahma's studio</span></div>
+          <div class="fact"><b data-count="63">63</b><span>automated tests passing in Twiggy Genie — shortlisted for India AI Open Round 2</span></div>
         </div>
       </section>
 

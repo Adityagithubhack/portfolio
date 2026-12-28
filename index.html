@@ -1580,13 +1580,16 @@
               A food-ordering app built for the India AI Open Round 2 (AI Engineer, Build level) and submitted in
               December 2026 — a Commerce API, MCP server and Genie chat over one shared core, so any AI assistant
               can search restaurants, manage a cart and place an order. It has since grown into a complete
-              ordering experience, with the same core powering both the chat and the app interface.
+              ordering experience, with the same core powering both the chat and the app interface, and a
+              conversational assistant designed to behave like a professional: it remembers what you told it,
+              answers precisely, and is honest when something is not available.
             </p>
             <ul class="highlights">
               <li><strong>MCP server</strong> — six typed tools over Streamable HTTP with per-user auth; orders only after explicit confirmation, prices computed server-side.</li>
               <li><strong>Full ordering app</strong> — a unified Explore section with Restaurants and Dishes tabs, veg / non-veg / egg filters, offers, favourites, cart and checkout, order history with one-tap reorder, and live order tracking.</li>
-              <li><strong>Genie chat</strong> — conversational ordering with typo-tolerant search that understands follow-ups like “cheaper”, “only veg” and “show more”. It searches first, shows numbered options, and adds to the cart only when you say so — no silent substitutions.</li>
-              <li><strong>Verified</strong> — 78 automated tests passing and a 40/40 intent evaluation.</li>
+              <li><strong>Genie chat, with memory</strong> — a context-aware assistant that remembers your city and every preference you state — budget, veg or non-veg, spice level — across the whole conversation, so you never have to repeat yourself. It understands natural follow-ups and corrections (“cheaper”, “only veg”, “show more”, “I said in Delhi”) and re-searches with the full context instead of starting over.</li>
+              <li><strong>Honest, precise answers</strong> — typo-tolerant search that looks for exactly what you asked for first. If the dish is not available in your city, Genie says so clearly and offers the closest alternatives, labelled as alternatives — never a silent substitution. Results come as a clean numbered shortlist with price, rating and delivery time, and an item is added to the cart only when you explicitly say so.</li>
+              <li><strong>Verified</strong> — 85 automated tests passing and a 40/40 intent evaluation.</li>
             </ul>
             <div class="tags">
               <span>Next.js</span><span>TypeScript</span><span>PostgreSQL</span><span>MCP</span>

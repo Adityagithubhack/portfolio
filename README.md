@@ -17,30 +17,30 @@
 
 ## Overview
 
-Ek hi self-contained page me mera professional portfolio — projects, skills, education aur contact — ek interactive twist ke saath. Normal mode ekdam clean aur professional hai; **Game mode** on karte hi page ke words khilone ban jate hain.
+My professional portfolio in a single self-contained page — projects, skills, education and contact — with an interactive twist. Normal mode is clean and professional; turning on **Game mode** turns the words on the page into toys.
 
-Featured projects: **Brahma** (AI YouTube creation & growth workspace), **Telegram VIP Bot**, **PulseWatch**, aur **Twiggy Genie** (India AI Open Round 2 shortlisted).
+Featured projects: **Brahma** (AI YouTube creation & growth workspace), **Telegram VIP Bot**, **PulseWatch**, and **Twiggy Genie** (India AI Open Round 2 shortlisted).
 
 ## Preview
 
-> Live site: https://adityacool-dev.vercel.app — Game mode on karke Aeroplane, Gravity aur Bouncy try karo.
+> Live site: https://adityacool-dev.vercel.app — turn on Game mode and try Aeroplane, Gravity and Bouncy.
 
 ## Game Modes
 
-Top bar ke **Game** toggle se right-side rail khulta hai — ek time pe sirf ek mode active rehta hai, dusra dabate hi pehla off:
+The **Game** toggle in the top bar opens a right-side rail — only one mode is active at a time, and selecting another turns the first one off:
 
-- **✈️ Aeroplane** — Saare words gir ke screen clear karte hain, phir chhote words part-by-part ek rotating **3D F-22 jet** assemble karte hain (frame → fuselage → wings/twin tails → canopy/engines), engines spool hote hain aur jet smoke trail chhodte hue smooth banked climb me ud jata hai. Dhua clear hote hi words wapas apni jagah materialize ho jate hain.
-- **🌍 Gravity** — Pure portfolio ke saare words (nav se footer tak) gravity se gir ke pile banate hain; phone tilt karne pe pile usi direction girta hai. Dobara dabane pe words dhua me gayab hoke apni jagah wapas.
-- **🏀 Bouncy** — Sirf is mode me words swipe/tap se bouncy uchalte-kudte hain (wall/floor bounce, spin) aur 4–5 second baad spring karke apni position pe laut aate hain.
+- **✈️ Aeroplane** — All the words fall away to clear the screen, then small words assemble part by part into a rotating **3D F-22 jet** (frame → fuselage → wings/twin tails → canopy/engines). The engines spool up and the jet climbs away in a smooth banked turn, leaving a smoke trail. Once the smoke clears, the words materialize back in their places.
+- **🌍 Gravity** — Every word in the portfolio (from the nav to the footer) falls under gravity and forms a pile; tilting the phone makes the pile slide in that direction. Pressing again makes the words vanish into smoke and return to their places.
+- **🏀 Bouncy** — In this mode only, words bounce playfully on swipe/tap (wall/floor bounce, spin) and spring back to their positions after 4–5 seconds.
 
 ## Features
 
-- Clean professional layout, mobile + desktop dono perfect
+- Clean professional layout, polished on both mobile and desktop
 - Night mesh/HDRI hero scene — volumetric light, particles, reflections
 - Jet-assembly style smooth scroll animations
 - Project filter tabs, animated counters, typing role rotator
 - Light/dark theme support, reduced-motion respect
-- Email pe click = seedha mail app (mailto), koi extra button nahi
+- Clicking the email opens the mail app directly (mailto), with no extra button
 
 ## Tech Stack
 
@@ -53,14 +53,14 @@ Top bar ke **Game** toggle se right-side rail khulta hai — ek time pe sirf ek 
 | Fonts | IBM Plex Sans / Serif / Mono (Google Fonts) |
 | Hosting | Vercel (static) |
 
-Koi build step nahi — file kholo, chal gaya.
+No build step — just open the file and it runs.
 
 ## Quick Start
 
 ```bash
 git clone https://github.com/Adityagithubhack/portfolio.git
 cd portfolio
-# bas index.html browser me khol do, ya:
+# simply open index.html in a browser, or:
 npx serve .
 ```
 
@@ -68,7 +68,7 @@ npx serve .
 
 ```
 portfolio/
-├── index.html   # pura portfolio — markup, styles, game engine sab isi me
+├── index.html   # the entire portfolio — markup, styles and game engine
 └── README.md
 ```
 
@@ -82,4 +82,4 @@ Open to software / AI internships.
 
 ## License
 
-© Aditya Singh. All rights reserved.
+MIT — see [LICENSE](LICENSE).

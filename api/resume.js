@@ -160,11 +160,16 @@ const PDF_BASE64 =
 
 module.exports = (req, res) => {
   const pdf = Buffer.from(PDF_BASE64, "base64");
-  res.setHeader("Content-Type", "application/pdf");
+  // application/octet-stream (not application/pdf) so iOS Safari cannot
+  // render it in the PDF viewer and is forced to download the file.
+  // nosniff stops browsers sniffing it back to application/pdf.
+  res.setHeader("Content-Type", "application/octet-stream");
+  res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Content-Length", pdf.length);
   res.setHeader(
     "Content-Disposition",
-    'attachment; filename="Aditya_Singh_Resume.pdf"'
+    'attachment; filename="Aditya_Singh_Resume.pdf"; ' +
+      "filename*=UTF-8''Aditya_Singh_Resume.pdf"
   );
   res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
   res.status(200).send(pdf);

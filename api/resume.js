@@ -167,6 +167,8 @@ module.exports = (req, res) => {
     'attachment; filename="Aditya_Singh_Resume.pdf"; ' +
       "filename*=UTF-8''Aditya_Singh_Resume.pdf"
   );
-  res.setHeader("Cache-Control", "public, max-age=3600, s-maxage=86400");
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
   res.status(200).send(pdf);
 };
